@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopMax Retail Analytics — FY 2024 | Robin Raj</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6f9; color: #1a1a1a; }
+
+    .page { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    /* HEADER */
+    .header { background: #1a4b8c; border-radius: 14px; padding: 32px 36px; color: #fff; margin-bottom: 24px; }
+    .header-top { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+    .avatar { width: 56px; height: 56px; border-radius: 50%; background: #3a8fd4; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: #fff; border: 2px solid rgba(255,255,255,0.3); flex-shrink: 0; }
+    .header h1 { font-size: 22px; font-weight: 600; }
+    .header p { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 3px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag { font-size: 12px; background: rgba(255,255,255,0.15); color: #fff; border-radius: 20px; padding: 4px 12px; }
+
+    /* SECTION */
+    .section { background: #fff; border-radius: 12px; padding: 24px 28px; margin-bottom: 20px; border: 1px solid #e4e8ef; }
+    .sec-title { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+
+    /* KPI GRID */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi { background: #f8f9fb; border-radius: 10px; padding: 14px 16px; }
+    .kpi-label { font-size: 11px; color: #6b7280; margin-bottom: 6px; }
+    .kpi-val { font-size: 22px; font-weight: 600; color: #111; }
+    .kpi-badge { font-size: 11px; margin-top: 4px; }
+    .green { color: #0f6e56; } .red { color: #a32d2d; } .amber { color: #854f0b; }
+
+    /* CHARTS */
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .chart-label { font-size: 12px; color: #6b7280; margin-bottom: 10px; }
+    .chart-box { position: relative; height: 200px; }
+
+    /* CHANNEL */
+    .channel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .ch-card { border: 1px solid #e4e8ef; border-radius: 10px; padding: 14px; }
+    .ch-name { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 8px; }
+    .ch-score { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .ch-metric { font-size: 11px; color: #6b7280; margin-top: 3px; }
+    .progress-bar { height: 5px; border-radius: 3px; background: #e4e8ef; margin-top: 10px; }
+    .progress-fill { height: 100%; border-radius: 3px; }
+
+    /* HEATMAP */
+    .heatmap { display: grid; grid-template-columns: 110px repeat(5, 1fr); gap: 4px; font-size: 11px; }
+    .hm-head { color: #6b7280; padding: 5px 4px; text-align: center; font-weight: 600; font-size: 11px; }
+    .hm-row-label { color: #374151; padding: 6px 4px; display: flex; align-items: center; font-size: 11px; }
+    .hm-cell { border-radius: 5px; padding: 6px 4px; text-align: center; font-weight: 600; font-size: 11px; }
+
+    /* INSIGHTS */
+    .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .insight { border-radius: 8px; padding: 12px 14px; font-size: 12px; line-height: 1.5; }
+    .ins-critical { background: #fef2f2; color: #7f1d1d; border-left: 3px solid #ef4444; }
+    .ins-good { background: #f0fdf4; color: #14532d; border-left: 3px solid #22c55e; }
+    .ins-warn { background: #fffbeb; color: #78350f; border-left: 3px solid #f59e0b; }
+    .ins-info { background: #eff6ff; color: #1e3a8a; border-left: 3px solid #3b82f6; }
+    .ins-title { font-weight: 700; margin-bottom: 4px; font-size: 12px; }
+
+    /* COMPETITOR TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th { background: #f1f5f9; color: #374151; font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1px solid #e4e8ef; }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; color: #374151; }
+    tbody tr:last-child td { border-bottom: none; }
+    .highlight-row td { background: #eff6ff; font-weight: 600; color: #1e3a8a; }
+    .good-val { color: #0f6e56; font-weight: 600; }
+    .bad-val { color: #a32d2d; font-weight: 600; }
+
+    /* FY25 TARGETS */
+    .targets-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+    .target-card { background: #f8f9fb; border-radius: 10px; padding: 12px; text-align: center; }
+    .target-label { font-size: 10px; color: #6b7280; margin-bottom: 6px; }
+    .target-vals { display: flex; justify-content: center; gap: 8px; align-items: baseline; }
+    .target-old { font-size: 13px; color: #9ca3af; text-decoration: line-through; }
+    .target-new { font-size: 17px; font-weight: 700; color: #1d9e75; }
+
+    /* FOOTER */
+    .footer { background: #1a4b8c; border-radius: 12px; padding: 20px 28px; color: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-left h3 { font-size: 15px; font-weight: 600; }
+    .footer-left p { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 3px; }
+    .footer-right { text-align: right; }
+    .footer-right .big { font-size: 18px; font-weight: 700; color: #6ee7b7; }
+    .footer-right p { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 3px; }
+
+    @media (max-width: 640px) {
+      .kpi-grid, .channel-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-row, .insight-grid, .targets-grid { grid-template-columns: 1fr; }
+      .heatmap { grid-template-columns: 80px repeat(5, 1fr); font-size: 9px; }
+      .footer { flex-direction: column; text-align: center; }
+      .footer-right { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="avatar">RR</div>
+      <div>
+        <h1>ShopMax Retail Analytics — FY 2024</h1>
+        <p>Business Analyst + Operations Analyst Portfolio Project · Robin Raj</p>
+      </div>
+    </div>
+    <div class="tags">
+      <span class="tag">480 Transactions</span>
+      <span class="tag">8 Categories</span>
+      <span class="tag">5 Regions</span>
+      <span class="tag">4 Sales Channels</span>
+      <span class="tag">Retail / E-Commerce</span>
+      <span class="tag">January – December 2024</span>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section">
+    <div class="sec-title">Key Performance Indicators — FY 2024</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Total Net Revenue</div><div class="kpi-val">₹24.7 Cr</div><div class="kpi-badge green">↑ +18.4% YoY</div></div>
+      <div class="kpi"><div class="kpi-label">Gross Profit</div><div class="kpi-val">₹11.2 Cr</div><div class="kpi-badge green">↑ +22.1% YoY</div></div>
+      <div class="kpi"><div class="kpi-label">Gross Margin</div><div class="kpi-val">45.3%</div><div class="kpi-badge green">+7.3pp vs industry</div></div>
+      <div class="kpi"><div class="kpi-label">EBITDA</div><div class="kpi-val">₹5.63 Cr</div><div class="kpi-badge green">20.3% margin</div></div>
+      <div class="kpi"><div class="kpi-label">Total Orders</div><div class="kpi-val">480</div><div class="kpi-badge">Avg 40/month</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Order Value</div><div class="kpi-val">₹51K</div><div class="kpi-badge green">↑ +9.7% YoY</div></div>
+      <div class="kpi"><div class="kpi-label">SLA Breach Rate</div><div class="kpi-val">28.1%</div><div class="kpi-badge red">⚠ Critical</div></div>
+      <div class="kpi"><div class="kpi-label">Return Rate</div><div class="kpi-val">4.2%</div><div class="kpi-badge amber">Target &lt; 3%</div></div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="section">
+    <div class="sec-title">Revenue Trend &amp; Category Performance</div>
+    <div class="charts-row">
+      <div>
+        <div class="chart-label">Monthly Net Revenue vs Gross Profit (₹ Lakhs)</div>
+        <div class="chart-box"><canvas id="revChart"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-label">Revenue by Category (₹ Lakhs)</div>
+        <div class="chart-box"><canvas id="catChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANNEL -->
+  <div class="section">
+    <div class="sec-title">Channel Performance Scorecard</div>
+    <div class="channel-grid">
+      <div class="ch-card">
+        <div class="ch-name">📱 Mobile App</div>
+        <div class="ch-score" style="color:#1d9e75;">82.4%</div>
+        <div class="ch-metric">AOV ₹57,875</div>
+        <div class="ch-metric">Delivery: 3.1 days</div>
+        <div class="ch-metric">Return Rate: 3.8%</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:82.4%;background:#1d9e75;"></div></div>
+      </div>
+      <div class="ch-card">
+        <div class="ch-name">🌐 Online</div>
+        <div class="ch-score" style="color:#185fa5;">78.1%</div>
+        <div class="ch-metric">AOV ₹49,871</div>
+        <div class="ch-metric">Delivery: 3.4 days</div>
+        <div class="ch-metric">Return Rate: 4.0%</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:78.1%;background:#185fa5;"></div></div>
+      </div>
+      <div class="ch-card">
+        <div class="ch-name">🏪 In-Store</div>
+        <div class="ch-score" style="color:#ba7517;">71.3%</div>
+        <div class="ch-metric">AOV ₹46,152</div>
+        <div class="ch-metric">Delivery: 3.9 days</div>
+        <div class="ch-metric">Return Rate: 4.2%</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:71.3%;background:#ba7517;"></div></div>
+      </div>
+      <div class="ch-card">
+        <div class="ch-name">🛒 Marketplace</div>
+        <div class="ch-score" style="color:#a32d2d;">58.9%</div>
+        <div class="ch-metric">AOV ₹27,911</div>
+        <div class="ch-metric">Delivery: 4.4 days</div>
+        <div class="ch-metric">Return Rate: 5.1%</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:58.9%;background:#a32d2d;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="section">
+    <div class="sec-title">Category × Region Revenue Heatmap (₹ Lakhs)</div>
+    <div class="heatmap" id="heatmap"></div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="section">
+    <div class="sec-title">Key Findings &amp; Strategic Recommendations</div>
+    <div class="insight-grid">
+      <div class="insight ins-critical"><div class="ins-title">⚠ North Region — Emergency Fix</div>4.2d avg delivery + 39% SLA breach. Open Delhi NCR micro-hub. Target: SLA &lt;10% in 90 days. Est. impact: +₹80L EBITDA.</div>
+      <div class="insight ins-good"><div class="ins-title">✓ Gross Margin — Best-in-Class</div>45.3% beats Amazon India (28.4%) and Flipkart (32.1%) by 7pp+. Supplier terms are a genuine competitive moat.</div>
+      <div class="insight ins-warn"><div class="ins-title">⚠ Electronics Returns 5.87%</div>₹84L loss annually. AI-powered QC + pre-dispatch scan + unboxing video can reduce to &lt;3% in 2 quarters.</div>
+      <div class="insight ins-info"><div class="ins-title">↑ Mobile App — Highest ROI Channel</div>Highest AOV ₹57,875 + best efficiency 82.4% + 48% repeat purchase. Recommend +25% FY25 budget allocation.</div>
+      <div class="insight ins-good"><div class="ins-title">✓ Q4 Revenue Surge (+Diwali Effect)</div>32% of annual revenue in Q4. Pre-position inventory by Aug 15. Pre-train 200+ delivery partners for festive surge.</div>
+      <div class="insight ins-warn"><div class="ins-title">⚠ Books Dead Stock — Critical</div>18.6% dead stock, 128-day DIO. Markdown 20–35% on slow SKUs. Pause new procurement until DIO &lt; 90 days.</div>
+    </div>
+  </div>
+
+  <!-- COMPETITOR TABLE -->
+  <div class="section">
+    <div class="sec-title">Competitive Benchmarking — ShopMax vs Industry</div>
+    <table>
+      <thead>
+        <tr><th>Metric</th><th>ShopMax</th><th>Amazon India</th><th>Flipkart</th><th>Meesho</th><th>Nykaa</th><th>Industry Avg</th></tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row"><td>Gross Margin %</td><td class="good-val">45.3%</td><td>28.4%</td><td>32.1%</td><td>18.2%</td><td>41.8%</td><td>38.0%</td></tr>
+        <tr><td>Avg Delivery Days</td><td class="bad-val">3.8d</td><td class="good-val">1.9d</td><td class="good-val">2.1d</td><td>5.2d</td><td>3.1d</td><td>3.4d</td></tr>
+        <tr class="highlight-row"><td>Return Rate %</td><td class="good-val">4.2%</td><td>8.1%</td><td>7.4%</td><td>12.3%</td><td>3.8%</td><td>6.8%</td></tr>
+        <tr><td>Customer Rating /5</td><td class="bad-val">3.9</td><td class="good-val">4.5</td><td>4.2</td><td>3.6</td><td class="good-val">4.4</td><td>4.2</td></tr>
+        <tr class="highlight-row"><td>Mobile App AOV (₹)</td><td class="good-val">57,875</td><td>42,100</td><td>38,400</td><td>12,200</td><td>28,600</td><td>32,500</td></tr>
+        <tr><td>SLA Breach %</td><td class="bad-val">28.1%</td><td class="good-val">4.2%</td><td>8.6%</td><td>38.4%</td><td>12.1%</td><td>18.0%</td></tr>
+        <tr class="highlight-row"><td>NPS Score</td><td class="bad-val">42</td><td class="good-val">71</td><td>58</td><td>31</td><td class="good-val">65</td><td>52</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FY25 TARGETS -->
+  <div class="section">
+    <div class="sec-title">FY2025 Targets vs FY2024 Actuals</div>
+    <div class="targets-grid">
+      <div class="target-card"><div class="target-label">Net Revenue</div><div class="target-vals"><span class="target-old">₹24.7Cr</span><span class="target-new">₹29.5Cr</span></div></div>
+      <div class="target-card"><div class="target-label">Gross Margin</div><div class="target-vals"><span class="target-old">45.3%</span><span class="target-new">47.0%</span></div></div>
+      <div class="target-card"><div class="target-label">EBITDA</div><div class="target-vals"><span class="target-old">₹5.63Cr</span><span class="target-new">₹7.20Cr</span></div></div>
+      <div class="target-card"><div class="target-label">Delivery Days</div><div class="target-vals"><span class="target-old">3.8d</span><span class="target-new">2.8d</span></div></div>
+      <div class="target-card"><div class="target-label">SLA Breach</div><div class="target-vals"><span class="target-old">28.1%</span><span class="target-new">10.0%</span></div></div>
+    </div>
+    <div class="chart-box" style="height:180px;"><canvas id="targetChart"></canvas></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">
+      <h3>Robin Raj · Business &amp; Operations Analytics</h3>
+      <p>ShopMax Retail Analytics · FY 2024 · Confidential Internal Report</p>
+    </div>
+    <div class="footer-right">
+      <div class="big">+₹4.29 Cr Projected EBITDA Uplift FY25</div>
+      <p>10 Strategic Recommendations · 8 Initiatives · 6 HIGH Priority Actions</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const revCtx = document.getElementById('revChart');
+new Chart(revCtx, {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [
+      { label: 'Net Revenue', data: [168,154,172,181,196,208,218,224,248,312,336,351], borderColor:'#1d9e75', backgroundColor:'rgba(29,158,117,0.1)', tension:0.4, fill:true, pointRadius:3, borderWidth:2 },
+      { label: 'Gross Profit', data: [74,68,78,83,90,95,99,102,114,142,153,159], borderColor:'#185fa5', backgroundColor:'rgba(24,95,165,0.07)', tension:0.4, fill:true, pointRadius:3, borderWidth:2 }
+    ]
+  },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ font:{size:11}, boxWidth:10, boxHeight:10 } } }, scales:{ x:{ ticks:{font:{size:10}} }, y:{ ticks:{font:{size:10}} } } }
+});
+
+new Chart(document.getElementById('catChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Electronics','Fashion','Home & Kitchen','Sports','Beauty','Toys','Grocery','Books'],
+    datasets: [{ data:[3322,3284,2961,2820,2644,2486,2184,1928], backgroundColor:['#185fa5','#1d9e75','#ba7517','#534ab7','#d85a30','#993556','#3b6d11','#5f5e5a'], borderRadius:4 }]
+  },
+  options: { responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{ legend:{ display:false } }, scales:{ x:{ticks:{font:{size:10}}}, y:{ticks:{font:{size:10}}} } }
+});
+
+new Chart(document.getElementById('targetChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Revenue (Cr)','Gross Margin %','EBITDA (Cr)','Delivery (d)','Return Rate %','Rating /5','NPS'],
+    datasets: [
+      { label:'FY2024 Actual', data:[24.7,45.3,5.63,3.8,4.2,3.9,42], backgroundColor:'rgba(24,95,165,0.6)', borderRadius:3 },
+      { label:'FY2025 Target', data:[29.5,47.0,7.20,2.8,2.8,4.3,58], backgroundColor:'rgba(29,158,117,0.75)', borderRadius:3 }
+    ]
+  },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ font:{size:11}, boxWidth:10, boxHeight:10 } } }, scales:{ x:{ticks:{font:{size:10}}}, y:{ticks:{font:{size:10}}} } }
+});
+
+const regions = ['North','South','East','West','Central'];
+const cats = ['Electronics','Fashion','Home & Kitchen','Sports','Beauty','Toys','Grocery','Books'];
+const data = [[712,654,698,641,617],[648,704,622,718,592],[601,548,624,572,616],[558,612,538,598,514],[524,568,610,512,430],[496,508,524,488,470],[441,458,424,462,399],[388,376,408,362,394]];
+const minV=362, maxV=718;
+function hmColor(v) {
+  const t = (v-minV)/(maxV-minV);
+  if (t>0.7) return {bg:'#bfdbfe',color:'#1e3a8a'};
+  if (t>0.4) return {bg:'#bbf7d0',color:'#14532d'};
+  return {bg:'#e5e7eb',color:'#374151'};
+}
+const hm = document.getElementById('heatmap');
+hm.innerHTML = '<div class="hm-head"></div>' + regions.map(r=>`<div class="hm-head">${r}</div>`).join('');
+cats.forEach((cat,i) => {
+  hm.innerHTML += `<div class="hm-row-label">${cat}</div>`;
+  data[i].forEach(v => { const c=hmColor(v); hm.innerHTML += `<div class="hm-cell" style="background:${c.bg};color:${c.color};">${v}</div>`; });
+});
+</script>
+</body>
+</html>
